@@ -26,7 +26,8 @@ has_reticulate = requireNamespace("reticulate", quietly = TRUE)
 if (has_reticulate) {
   Sys.setenv(
     RETICULATE_PYTHON = "managed",
-    PATH = paste(path.expand("~/.local/bin"), Sys.getenv("PATH"), sep = ":"),
+    PATH = paste(path.expand("~/.local/bin"), Sys.getenv("PATH"),
+                 sep = .Platform$path.sep),
     # R_USER_CACHE_DIR = file.path("data", "r-cache"),
     UV_CACHE_DIR = file.path("data", "uv-cache")
     # UV_PYTHON_PREFERENCE = "only-system",
@@ -41,17 +42,14 @@ if (has_reticulate) {
     stepcount::stepcount_check()
   }
 }
-#> Downloading uv...Done!
 #> [1] TRUE
 
 library(dplyr)
 #> 
 #> Attaching package: 'dplyr'
-#> 
 #> The following objects are masked from 'package:stats':
 #> 
 #>     filter, lag
-#> 
 #> The following objects are masked from 'package:base':
 #> 
 #>     intersect, setdiff, setequal, union
@@ -59,7 +57,6 @@ library(tidyr)
 library(janitor)
 #> 
 #> Attaching package: 'janitor'
-#> 
 #> The following objects are masked from 'package:stats':
 #> 
 #>     chisq.test, fisher.test
@@ -68,13 +65,13 @@ if (requireNamespace("readxl", quietly = TRUE)) {
 }
 library(activerse)
 #> Attaching activerse packages
-#> - actibase 0.8.0
+#> - actibase 0.9.0
 #> - actiplot 0.1.0
-#> - actiread 0.9.0
-#> - actimetrics 0.10.0
+#> - actiread 0.10.0
+#> - actimetrics 0.11.0
 #> - actisensorlog 0.3.0
-#> - actisomni 0.4.0
-#> - actiwalkability 0.1.0
+#> - actisomni 0.5.0
+#> - actiwalkability 0.2.0
 #> - actiquantiles 0.1.0
 #> -- Conflicts ------------------------------------------ activerse 0.1.0 --
 #> x actisomni::acti_sleep_diary() masks actimetrics::acti_sleep_diary()
@@ -91,6 +88,7 @@ library(activerse)
 #> x actisomni::acti_sleep_notworn() masks actimetrics::acti_sleep_notworn()
 #> x actisomni::acti_sleep_setwindow() masks actimetrics::acti_sleep_setwindow()
 #> x actisomni::acti_sleep_sib() masks actimetrics::acti_sleep_sib()
+#> x actiread::tzoffset_to_tz() masks actibase::tzoffset_to_tz()
 #> i Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 ```
 
