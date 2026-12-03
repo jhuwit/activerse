@@ -8,9 +8,31 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+# This vignette downloads ~35 MB of data, provisions a Python environment, and
+# relies on packages that are not on CRAN (e.g. `walking`). Only evaluate it
+# when explicitly not on CRAN (devtools/CI/pkgdown) and all packages exist.
+needed_pkgs <- c(
+  "actibase", "actiread", "actimetrics", "actiquantiles", "walking",
+  "dplyr", "tidyr", "janitor", "readxl", "lubridate", "hms", "readr", "cli"
+)
+not_cran <- identical(Sys.getenv("NOT_CRAN"), "true") ||
+  identical(Sys.getenv("IN_PKGDOWN"), "true")
+have_pkgs <- all(vapply(needed_pkgs, requireNamespace, logical(1),
+                        quietly = TRUE))
+run_vignette <- not_cran && have_pkgs
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  eval = run_vignette
+)
+```
+
+```{r, echo = FALSE, results = "asis", eval = !run_vignette}
+cat(
+  "> **Note:** the code in this vignette was not run when it was built, because",
+  "it downloads large files, sets up a Python environment, and needs packages",
+  "that are not on CRAN. See the",
+  "[package website](https://jhuwit.github.io/activerse/) for the rendered version.\n"
 )
 ```
 
@@ -36,7 +58,8 @@ has_reticulate = requireNamespace("reticulate", quietly = TRUE)
 if (has_reticulate) {
   Sys.setenv(
     RETICULATE_PYTHON = "managed",
-    PATH = paste(path.expand("~/.local/bin"), Sys.getenv("PATH"), sep = ":"),
+    PATH = paste(path.expand("~/.local/bin"), Sys.getenv("PATH"),
+                 sep = .Platform$path.sep),
     # R_USER_CACHE_DIR = file.path("data", "r-cache"),
     UV_CACHE_DIR = file.path("data", "uv-cache")
     # UV_PYTHON_PREFERENCE = "only-system",
@@ -127,6 +150,7 @@ purpose of each stage. Optional calibration is kept as an argument so the same
 function can be reused if a later analysis needs it.
 
 ```{r acti_run_code}
+#| cache: true
 checker = function(data) {
   data = data %>%
     dplyr::mutate(

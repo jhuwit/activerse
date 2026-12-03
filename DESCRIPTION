@@ -38,7 +38,8 @@ Suggests:
     actigraph.sleepr,
     agcounts (>= 0.6.7),
     reticulate,
-    stepcount
+    stepcount,
+    walking
 Config/activerse/packages:
     actibase,
     actiplot,
