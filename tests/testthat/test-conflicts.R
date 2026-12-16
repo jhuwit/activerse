@@ -44,3 +44,19 @@ test_that("activerse conflict winner follows attach precedence", {
     "actisensorlog"
   )
 })
+
+test_that("re-exports of the same object are not reported", {
+  skip_if_not_installed("actibase")
+  skip_if_not_installed("actiread")
+  suppressPackageStartupMessages({
+    library(actibase)
+    library(actiread)
+  })
+  skip_if_not(identical(actibase::tzoffset_to_tz, actiread::tzoffset_to_tz))
+  expect_false(
+    activerse:::activerse_conflict_should_report(
+      "tzoffset_to_tz",
+      c("package:actiread", "package:actibase")
+    )
+  )
+})

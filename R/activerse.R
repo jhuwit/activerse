@@ -124,6 +124,12 @@ activerse_conflict_should_report <- function(fun, envs) {
     return(FALSE)
   }
 
+  # Re-exports (e.g. actiread re-exporting actibase::tzoffset_to_tz) are the
+  # same object in every package, so nothing is actually masked.
+  if (activerse_conflict_is_reexport(fun, envs)) {
+    return(FALSE)
+  }
+
   # actisensorlog intentionally re-exports actiread SensorLog helpers.
   # Those are expected and should not be surfaced as attach-time conflicts.
   if (activerse_conflict_is_intentional(fun, pkgs)) {
@@ -131,6 +137,17 @@ activerse_conflict_should_report <- function(fun, envs) {
   }
 
   TRUE
+}
+
+activerse_conflict_is_reexport <- function(fun, envs) {
+  objs <- lapply(envs, function(env) {
+    if (!env %in% search()) return(NULL)
+    get0(fun, envir = as.environment(env), inherits = FALSE)
+  })
+  if (any(vapply(objs, is.null, logical(1)))) {
+    return(FALSE)
+  }
+  all(vapply(objs[-1], identical, logical(1), objs[[1]]))
 }
 
 activerse_conflict_is_intentional <- function(fun, pkgs) {
